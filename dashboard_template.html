@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nifty 50 Credit Early-Warning</title>
+<style>
+/* ---------- tokens ---------- */
+:root{
+  color-scheme: light;
+  --page:#f3f5f7; --surface:#ffffff; --surface2:#f8f9fb;
+  --ink:#14202b; --ink2:#5a6573; --line:#e3e7eb; --axis:#c4cad1; --ring:rgba(20,32,43,.10);
+  --brand:#10294a; --brand-ink:#ffffff; --brand-ink2:#b9c7da;
+  --s1:#257de0; --s-muted:#9aa3ad;
+  --good:#0aac23; --warn:#fbb315; --crit:#dc3c3d;
+  --good-t:#006c10; --warn-t:#7a5200; --crit-t:#b02427;
+  --good-w:rgba(10,172,35,.12); --warn-w:rgba(251,179,21,.18); --crit-w:rgba(220,60,61,.12);
+  --glyph-dark:#161616;
+  --shadow:0 1px 2px rgba(16,41,74,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --page:#0d0f12; --surface:#191919; --surface2:#202225;
+    --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --axis:#474747; --ring:rgba(255,255,255,.10);
+    --brand:#0a1a30; --brand-ink2:#93a6c0;
+    --s1:#338ced; --s-muted:#6f7782;
+    --good-t:#53c556; --warn-t:#e6b04a; --crit-t:#ff8283;
+    --good-w:rgba(10,172,35,.18); --warn-w:rgba(251,179,21,.18); --crit-w:rgba(220,60,61,.20);
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0d0f12; --surface:#191919; --surface2:#202225;
+  --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --axis:#474747; --ring:rgba(255,255,255,.10);
+  --brand:#0a1a30; --brand-ink2:#93a6c0;
+  --s1:#338ced; --s-muted:#6f7782;
+  --good-t:#53c556; --warn-t:#e6b04a; --crit-t:#ff8283;
+  --good-w:rgba(10,172,35,.18); --warn-w:rgba(251,179,21,.18); --crit-w:rgba(220,60,61,.20);
+  --shadow:none;
+}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,h4{margin:0;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--s1)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media(min-width:900px){.wrap{padding:0 28px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tnum{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink2)}
+.small{font-size:13px}
+.xs{font-size:12px}
+
+/* ---------- header ---------- */
+.top{background:var(--brand);color:var(--brand-ink)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between;padding-top:22px;padding-bottom:20px}
+.top h1{font-size:clamp(22px,3.2vw,30px);font-weight:700}
+.top .lede{color:var(--brand-ink2);max-width:62ch;margin-top:6px;font-size:14.5px}
+.top .lede b{color:var(--brand-ink);font-weight:600}
+.top .side{display:flex;gap:14px;align-items:center;color:var(--brand-ink2);font-size:13px}
+.theme-btn{background:transparent;border:1px solid rgba(255,255,255,.28);color:var(--brand-ink);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+.theme-btn:hover{background:rgba(255,255,255,.08)}
+nav.tabs{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+nav.tabs a{padding:12px 14px;color:var(--ink2);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;font-weight:550;font-size:14.5px}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--s1)}
+
+main{padding:22px 0 56px}
+.grid{display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.card > h3{font-size:16px;margin-bottom:2px}
+.card .sub{color:var(--ink2);font-size:13px;margin-bottom:12px}
+.card-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.linkbtn{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--ink2);cursor:pointer;font-size:12.5px}
+.linkbtn:hover{color:var(--ink);border-color:var(--axis)}
+.linkbtn[aria-pressed="true"]{color:var(--ink);border-color:var(--s1)}
+
+/* ---------- chips & glyphs ---------- */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 6px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--w);white-space:nowrap}
+.chip svg,.gl svg{width:14px;height:14px;flex:none;display:block}
+.good{--c:var(--good);--w:var(--good-w);--t:var(--good-t)}
+.warn{--c:var(--warn);--w:var(--warn-w);--t:var(--warn-t)}
+.crit{--c:var(--crit);--w:var(--crit-w);--t:var(--crit-t)}
+.na{--c:var(--s-muted);--w:transparent;--t:var(--ink2)}
+.badge{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);font-size:12px;color:var(--ink2);white-space:nowrap}
+.badge.conf-Low{border-color:var(--crit);color:var(--crit-t)}
+.badge.conf-Medium{border-color:var(--warn);color:var(--warn-t)}
+
+/* ---------- decision strip ---------- */
+.strip4{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:760px){.strip4{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c,var(--s-muted));border-radius:12px;padding:14px 16px;text-align:left;cursor:pointer;display:block;width:100%;box-shadow:var(--shadow)}
+.tile:hover{border-color:var(--axis);border-left-color:var(--c,var(--s-muted))}
+.tile[aria-pressed="true"]{background:var(--w,var(--surface2));outline:2px solid var(--c,var(--s-muted));outline-offset:-2px}
+.tile .n{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.tile .l{display:flex;gap:6px;align-items:center;font-weight:650;margin-top:6px}
+.tile .l svg{width:15px;height:15px}
+.tile .d{font-size:12.5px;color:var(--ink2);margin-top:2px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap table{min-width:460px}
+.tbl-wrap table.mx{min-width:980px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap;background:var(--surface)}
+th button{background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer}
+th button:hover{color:var(--ink)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--surface2)}
+.co{font-weight:600}
+.co small{display:block;font-weight:400;color:var(--ink2);font-size:12px}
+.sbar{display:flex;align-items:center;gap:8px;min-width:130px}
+.sbar .t{flex:1;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.sbar .t i{position:absolute;left:0;top:0;bottom:0;background:var(--s1);border-radius:4px}
+.sbar b{width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.delta.up{color:var(--crit-t)} .delta.down{color:var(--good-t)}
+
+/* ---------- home layout ---------- */
+.home-cols{display:grid;gap:16px;align-items:start}
+@media(min-width:1040px){.home-cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.two{display:grid;gap:16px}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
+.finds{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.finds li{padding-left:16px;position:relative}
+.finds li:before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--s1)}
+.mv{display:grid;gap:8px}
+.mv a{display:flex;justify-content:space-between;gap:12px;text-decoration:none;color:inherit;padding:6px 8px;border-radius:8px}
+.mv a:hover{background:var(--surface2)}
+
+/* ---------- AI note ---------- */
+.note{border-left:4px solid var(--s1)}
+.note .hl{font-weight:650;font-size:16.5px;margin:6px 0 8px;max-width:70ch}
+.note p.as{max-width:72ch}
+.note ul{margin:8px 0 0 18px;padding:0;max-width:72ch}
+.note .act{margin-top:10px;padding:8px 12px;background:var(--surface2);border-radius:8px;max-width:72ch}
+.tags{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vbadge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 10px 2px 6px;border-radius:999px;background:var(--good-w)}
+.vbadge.bad{background:var(--crit-w)}
+.vbadge svg{width:14px;height:14px}
+details.ev{margin-top:12px}
+details.ev summary{cursor:pointer;color:var(--ink2);font-size:13px}
+pre{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;max-height:340px;font-size:12px;line-height:1.45;margin:8px 0 0;white-space:pre-wrap}
+
+/* ---------- brief ---------- */
+.brief-head{display:grid;gap:18px}
+@media(min-width:900px){.brief-head{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}}
+.brief-head h2{font-size:clamp(22px,3vw,28px)}
+.scoreblock{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bigscore{font-size:56px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.band{position:relative;height:14px;border-radius:7px;overflow:hidden;display:flex;margin-top:30px}
+.band i{display:block;height:100%}
+.bandwrap{position:relative;flex:1;min-width:240px}
+.mark{position:absolute;top:-24px;transform:translateX(-50%);font-size:12px;font-weight:700;text-align:center;white-space:nowrap}
+.mark:after{content:"";display:block;margin:2px auto 0;width:2px;height:20px;background:var(--ink)}
+.mark.p{font-weight:500;color:var(--ink2)}
+.mark.p:after{background:var(--ink2);height:12px;margin-top:8px;opacity:.8}
+.ticks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-top:4px}
+.warnline{display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:8px;background:var(--warn-w);margin-top:10px;font-size:13.5px}
+.warnline svg{width:16px;height:16px;flex:none;margin-top:2px}
+.pill-row{display:grid;grid-template-columns:130px 1fr 54px;gap:10px;align-items:center;padding:6px 0}
+.pill-row .t{height:10px;background:var(--line);border-radius:5px;position:relative;overflow:hidden}
+.pill-row .t i{position:absolute;left:0;top:0;bottom:0;background:var(--s1);border-radius:5px}
+.pill-row .w{display:block;font-size:12px;color:var(--ink2)}
+.vstrip{display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(3,minmax(64px,1fr)) 64px;gap:2px;align-items:stretch;font-size:13.5px}
+.vstrip .h{font-size:12px;font-weight:600;color:var(--ink2);padding:4px 6px;text-align:center}
+.vstrip .nm{padding:7px 8px 7px 0;display:flex;align-items:center}
+.vstrip .z{display:flex;align-items:center;justify-content:center;min-height:36px;background:var(--surface2);border-radius:4px}
+.vstrip .z.g{background:var(--good-w)} .vstrip .z.w{background:var(--warn-w)} .vstrip .z.c{background:var(--crit-w)}
+.vstrip .z.off{opacity:.45}
+.vstrip .v{padding:7px 0 7px 8px;text-align:right;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:flex-end}
+.vstrip .z .gl svg{width:20px;height:20px}
+.sumline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.rule{color:var(--ink2);font-size:12.5px}
+.list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.list li{display:flex;gap:10px;align-items:flex-start}
+.list li svg{width:16px;height:16px;flex:none;margin-top:3px}
+.minis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.mini h4{font-size:13px;color:var(--ink2);font-weight:600;margin-bottom:2px}
+.sel-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+select{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:8px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+
+/* ---------- svg ---------- */
+svg text{fill:var(--ink2);font-size:11.5px;font-family:inherit}
+svg .lab{fill:var(--ink);font-size:11.5px;font-weight:600}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .axis{stroke:var(--axis);stroke-width:1}
+svg .hit{fill:transparent;cursor:pointer}
+svg .pt{cursor:pointer}
+svg .pt:focus-visible{outline:none}
+svg .pt:focus-visible .ring{stroke:var(--ink);stroke-width:2}
+.chartbox svg{display:block;width:100%;height:auto}
+.chartbox .gl svg,.legend .gl svg{width:14px;height:14px}
+.grid>*,.home-cols>*,.two>*,.brief-head>*{min-width:0}
+
+/* ---------- matrix ---------- */
+.mx th,.mx td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.mx thead th{font-size:11.5px;white-space:normal;line-height:1.15;vertical-align:bottom}
+.mx td.c1,.mx th.c1{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1;min-width:170px;max-width:210px}
+.mx thead th.c1{z-index:3}
+.mx tr:hover td{background:var(--surface2)} .mx tr:hover td.c1{background:var(--surface2)}
+.mx .grp{font-size:12px;color:var(--ink);border-bottom:2px solid var(--axis);text-align:center}
+.mx .gl{display:inline-flex}
+.mx .gl svg{width:17px;height:17px}
+.mx .sc{font-variant-numeric:tabular-nums;font-weight:600;margin-left:6px;color:var(--ink2);font-size:12px}
+.mx tfoot td{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+
+/* ---------- tooltip ---------- */
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--surface);padding:7px 10px;border-radius:8px;font-size:12.5px;line-height:1.35;max-width:300px;opacity:0;transition:opacity .08s;white-space:pre-line}
+#tip.on{opacity:1}
+
+/* ---------- misc ---------- */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.kv dt{color:var(--ink2)} .kv dd{margin:0}
+.steps{counter-reset:s;display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+.steps li:before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--s1);color:#fff;font-weight:700;display:grid;place-items:center;font-size:13px}
+.cov{display:grid;grid-template-columns:minmax(170px,1.2fr) 1.4fr 60px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.cov .t{height:8px;background:var(--line);border-radius:4px;position:relative}
+.cov .t i{position:absolute;inset:0 auto 0 0;background:var(--s1);border-radius:4px}
+footer{color:var(--ink2);font-size:12.5px;padding:0 0 32px}
+.hidden{display:none !important}
+@media(max-width:640px){
+  .pill-row{grid-template-columns:100px 1fr 46px}
+  .vstrip{grid-template-columns:minmax(110px,1.4fr) repeat(3,minmax(44px,1fr)) 52px;font-size:12.5px}
+  .cov{grid-template-columns:1fr 60px}.cov .t{grid-column:1 / -1;order:3}
+  .bigscore{font-size:46px}
+}
+@media (prefers-reduced-motion: reduce){#tip{transition:none}}
+@media print{nav.tabs,.theme-btn{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Nifty 50 Credit Early-Warning</h1>
+      <p class="lede">Built for a <b>credit analyst monitoring listed Indian corporates</b>. It answers one question per company: <b>Monitor, Watchlist or Investigate?</b> Scores combine ten distress and forensic models with cash and leverage tests.</p>
+    </div>
+    <div class="side">
+      <span id="asof"></span>
+      <button class="theme-btn" id="theme" type="button" aria-label="Switch between light and dark theme">Theme</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" id="nav"></div></nav>
+<main><div class="wrap" id="app"></div></main>
+<footer><div class="wrap">Screening signals, not proof of fraud, insolvency or default, and not a credit rating. Educational decision-support prototype. Built from Yahoo Finance statements; see Data &amp; limits.</div></footer>
+<div id="tip" role="tooltip"></div>
+<script id="data" type="application/json">__DATA_JSON__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById('data').textContent);
+const C = D.companies;
+const SC = C.filter(c => c.scope === 'Scored');
+const BY = Object.fromEntries(C.map(c => [c.ticker, c]));
+const OUT = C.filter(c => c.scope === 'Out of scope (financial)');
+const P = D.params;
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const nf = (v, d = 1) => (v == null || Number.isNaN(v)) ? '—' : Number(v).toFixed(d);
+const sig3 = v => (v == null) ? '—' : (Number.isInteger(v) ? String(v) : Number(v).toFixed(3));
+const cr = v => (v == null) ? '—' : Math.round(v).toLocaleString('en-IN');
+const median = a => { const b = a.filter(x => x != null).sort((x, y) => x - y); if (!b.length) return null; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const tipAttr = t => `data-tip="${esc(t)}"`;
+const pretty = n => ({
+  "Altman Z' (Private Manufacturing)": "Altman Z′ (private mfg.)", "Altman Z'' (Non-manufacturing)": "Altman Z″ (non-mfg.)",
+  "Zmijewski X-Score": "Zmijewski X", "Springate S-Score": "Springate S", "Grover G-Score": "Grover G",
+  "Ohlson O-Score (India-adapted)": "Ohlson O (India-adapted)", "Fulmer H-Score (India-adapted)": "Fulmer H (India-adapted)",
+  "Beneish M-Score": "Beneish M", "Piotroski F-Score": "Piotroski F", "Montier C-Score": "Montier C", "Sloan Accrual Ratio": "Sloan accruals",
+  "CFO / Net income": "CFO / net income", "Debt / Equity": "Debt / equity", "Interest cover (EBIT / interest)": "Interest cover", "Debt / EBITDA": "Debt / EBITDA", "Current ratio": "Current ratio"
+}[n] || n);
+const short = n => ({
+  "Altman Z' (Private Manufacturing)": "Altman Z′", "Altman Z'' (Non-manufacturing)": "Altman Z″", "Zmijewski X-Score": "Zmijewski",
+  "Springate S-Score": "Springate", "Grover G-Score": "Grover", "Ohlson O-Score (India-adapted)": "Ohlson", "Fulmer H-Score (India-adapted)": "Fulmer",
+  "Beneish M-Score": "Beneish", "Piotroski F-Score": "Piotroski", "Montier C-Score": "Montier", "Sloan Accrual Ratio": "Sloan",
+  "CFO / Net income": "CFO / NI", "Debt / Equity": "Debt / equity", "Interest cover (EBIT / interest)": "Interest cover", "Debt / EBITDA": "Debt / EBITDA", "Current ratio": "Current ratio"
+}[n] || n);
+
+/* status & verdict semantics. Colour is never alone: every state has a shape and a word. */
+const ST = { Investigate: 'crit', Watchlist: 'warn', Monitor: 'good' };
+const VCLS = { Safe: 'good', Clear: 'good', Grey: 'warn', Watch: 'warn', Distress: 'crit', Flag: 'crit' };
+function glyph(kind) {          // circle+tick (fine), triangle (watch), diamond (act), dot (n/a)
+  const c = 'fill="var(--c)"';
+  if (kind === 'good') return `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.2" ${c}/><path d="M4.8 8.4l2.2 2.2 4.3-4.8" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if (kind === 'warn') return `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 15.3 14H.7z" ${c} stroke-linejoin="round"/><path d="M8 5.8v4M8 11.6v.1" stroke="var(--glyph-dark)" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  if (kind === 'crit') return `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8 15.2 8 8 15.2.8 8z" ${c}/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2" fill="var(--c)"/></svg>`;
+}
+const statusChip = s => `<span class="chip ${ST[s] || 'na'}">${glyph(ST[s] || 'na')}${esc(s || 'n/a')}</span>`;
+const verdictChip = v => v ? `<span class="chip ${VCLS[v]}">${glyph(VCLS[v])}${esc(v)}</span>` : `<span class="chip na">${glyph('na')}n/a</span>`;
+const vGlyph = v => `<span class="gl ${v ? VCLS[v] : 'na'}">${glyph(v ? VCLS[v] : 'na')}</span>`;
+const infoIcon = `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4.2M8 4.6v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+
+/* ---------- tooltip ---------- */
+const tip = $('#tip');
+function showTip(el, x, y) {
+  tip.textContent = el.getAttribute('data-tip'); tip.classList.add('on');
+  const r = tip.getBoundingClientRect(); let px = x + 14, py = y + 16;
+  if (px + r.width > innerWidth - 8) px = x - r.width - 12;
+  if (py + r.height > innerHeight - 8) py = y - r.height - 12;
+  tip.style.left = Math.max(8, px) + 'px'; tip.style.top = Math.max(8, py) + 'px';
+}
+document.addEventListener('mousemove', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el, e.clientX, e.clientY); else tip.classList.remove('on'); });
+document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) { const r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.top); } });
+document.addEventListener('focusout', () => tip.classList.remove('on'));
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+try { const t = localStorage.getItem('ewtheme'); if (t) root.setAttribute('data-theme', t); } catch (e) {}
+$('#theme').addEventListener('click', () => {
+  const cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const nxt = cur === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', nxt);
+  try { localStorage.setItem('ewtheme', nxt); } catch (e) {}
+});
+$('#asof').textContent = `FY${D.meta.fy} data · built ${D.meta.built}`;
+
+/* ---------- routing ---------- */
+const ROUTES = [['home', 'Command centre'], ['brief', 'Company brief'], ['matrix', 'Signal matrix'], ['method', 'Method & AI'], ['data', 'Data & limits']];
+if (D.market) ROUTES.splice(3, 0, ['market', 'Market check']);
+const state = { filter: 'all', sort: { key: 'ews', dir: -1 }, all: false, sel: (SC[0] || {}).ticker, sector: 'all', mfilter: 'all' };
+function route() {
+  const m = (location.hash || '#/home').match(/^#\/(\w+)(?:\/(.+))?$/) || [0, 'home'];
+  let r = m[1]; if (!ROUTES.some(x => x[0] === r)) r = 'home';
+  if (r === 'brief' && m[2] && BY[decodeURIComponent(m[2])]) state.sel = decodeURIComponent(m[2]);
+  return r;
+}
+function renderNav(r) {
+  $('#nav').innerHTML = ROUTES.map(([k, l]) => `<a href="#/${k}${k === 'brief' ? '/' + esc(state.sel) : ''}" ${k === r ? 'aria-current="page"' : ''}>${l}</a>`).join('');
+}
+function render() {
+  const r = route(); renderNav(r);
+  const v = { home: viewHome, brief: viewBrief, matrix: viewMatrix, method: viewMethod, data: viewData, market: viewMarket }[r];
+  $('#app').innerHTML = v(); bind(r); document.title = 'Nifty 50 Credit Early-Warning';
+}
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+
+/* ---------- shared pieces ---------- */
+function aiCard(ai, opts = {}) {
+  const n = ai.note, ok = ai.verified;
+  const src = ai.source === 'rule-based' ? 'Rule-based summary (not AI)' :
+    ai.source === 'claude-drafted' ? `Drafted by Claude${ai.model ? ' (' + esc(ai.model) + ')' : ''} from the evidence, then checked` : esc(ai.source);
+  const vb = ok ? `<span class="vbadge" ${tipAttr('Every figure and the status word in this note were matched against the evidence the model was given.')}><span class="gl good">${glyph('good')}</span>${ai.n_ok} of ${ai.n_checked} figures match the evidence</span>`
+                : `<span class="vbadge bad"><span class="gl crit">${glyph('crit')}</span>Verification failed</span>`;
+  const stale = ai.stale ? `<div class="warnline"><span class="gl warn">${glyph('warn')}</span><span>The saved AI note is out of date (${esc(ai.stale_reason || 'data changed')}), so a rule-based summary is shown instead. Regenerate with generate_ai_notes.py.</span></div>` : '';
+  return `<section class="card note" aria-label="Analyst note">
+    <div class="card-head"><div class="tags"><h3>${opts.title || 'Analyst note'}</h3>${vb}</div><span class="xs muted">${src}${ai.generated_on ? ' · ' + esc(ai.generated_on) : ''}</span></div>
+    <p class="hl">${esc(n.headline)}</p>
+    <p class="as">${esc(n.assessment)}</p>
+    <div class="small" style="margin-top:10px"><b>Check next</b></div>
+    <ul>${(n.investigate || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <p class="act small"><b>Next step.</b> ${esc(n.action)}</p>
+    ${stale}
+    <details class="ev"><summary>Show the evidence this note was written from</summary><pre>${esc(JSON.stringify(ai.evidence, null, 1))}</pre></details>
+  </section>`;
+}
+function chartCard(id, title, sub, chart, table) {
+  return `<section class="card" id="${id}"><div class="card-head"><div><h3>${title}</h3><p class="sub">${sub}</p></div><button class="linkbtn" type="button" data-toggle="${id}" aria-pressed="false">Table view</button></div>
+  <div class="chartbox" data-view="chart">${chart}</div><div class="tbl-wrap hidden" data-view="table">${table}</div></section>`;
+}
+const shortName = c => c.short || c.name;
+
+/* ---------- HOME ---------- */
+function counts() { const o = { Investigate: 0, Watchlist: 0, Monitor: 0 }; SC.forEach(c => o[c.status]++); return o; }
+function queueRows() {
+  let rows = SC.slice();
+  if (state.filter !== 'all' && state.filter !== 'out') rows = rows.filter(c => c.status === state.filter);
+  const k = state.sort.key, d = state.sort.dir;
+  const val = c => k === 'name' ? c.short : k === 'delta' ? (c.delta == null ? -999 : c.delta) : k === 'status' ? ['Monitor', 'Watchlist', 'Investigate'].indexOf(c.status) : c.ews;
+  rows.sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * d; });
+  return rows;
+}
+function deltaCell(c) {
+  if (c.delta == null) return '<span class="muted" title="No comparable prior year">—</span>';
+  if (Math.abs(c.delta) < 1) return `<span class="muted tnum">≈ 0</span>`;
+  return c.delta > 0 ? `<span class="delta up tnum">▲ ${nf(c.delta)}</span>` : `<span class="delta down tnum">▼ ${nf(Math.abs(c.delta))}</span>`;
+}
+function conflictCell(c) { const k = c.conflict || {}; return k.conflict ? `<span class="badge" ${tipAttr('Distress models disagree: ' + k.n_distress + ' say Distress, ' + k.n_safe + ' say Safe, ' + k.n_grey + ' Grey')}>split ${k.n_distress}–${k.n_safe}</span>` : '<span class="muted">agree</span>'; }
+function queueTable() {
+  if (state.filter === 'out') {
+    return `<div class="tbl-wrap"><table><thead><tr><th>Company</th><th>Sector</th><th>Why out of scope</th></tr></thead><tbody>${OUT.map(c => `<tr><td class="co">${esc(c.name)}</td><td>${esc(c.sector)}</td><td class="muted">Manufacturing-style distress models and working-capital ratios do not describe a lender's balance sheet.</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  const rows = queueRows(); const shown = state.all || state.filter !== 'all' ? rows : rows.slice(0, 10);
+  const sh = (k, l, cls = '') => `<th class="${cls}" aria-sort="${state.sort.key === k ? (state.sort.dir < 0 ? 'descending' : 'ascending') : 'none'}"><button type="button" data-sort="${k}">${l}${state.sort.key === k ? (state.sort.dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`;
+  return `<div class="tbl-wrap"><table><thead><tr><th class="num">#</th>${sh('name', 'Company')}${sh('ews', 'Early-warning score')}${sh('status', 'Status')}${sh('delta', 'Vs last year', 'num')}<th>Models</th><th>Data</th><th>Main driver</th></tr></thead><tbody>
+  ${shown.map((c, i) => `<tr class="click" tabindex="0" data-go="${esc(c.ticker)}"><td class="num muted">${SC.indexOf(c) + 1}</td>
+    <td class="co">${esc(c.short)}<small>${esc(c.sector)}</small></td>
+    <td><div class="sbar"><div class="t"><i style="width:${Math.min(100, c.ews)}%"></i></div><b>${nf(c.ews)}</b></div></td>
+    <td>${statusChip(c.status)}</td><td class="num">${deltaCell(c)}</td><td>${conflictCell(c)}</td>
+    <td><span class="badge conf-${esc(c.confidence.label)}">${esc(c.confidence.label)}</span></td>
+    <td class="small">${esc((c.drivers[0] || '—').replace(/ \(Private Manufacturing\)| \(Non-manufacturing\)/, '').replace(/ \(India-adapted\)/, ''))}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${(!state.all && state.filter === 'all' && rows.length > 10) ? `<p style="margin-top:12px"><button class="linkbtn" type="button" id="showall">Show all ${rows.length} scored companies</button></p>` : ''}
+  ${state.all && state.filter === 'all' ? `<p style="margin-top:12px"><button class="linkbtn" type="button" id="showtop">Show top 10 only</button></p>` : ''}`;
+}
+function scatterSVG() {
+  const W = 640, H = 470, m = { l: 54, r: 18, t: 14, b: 52 };
+  const x = v => m.l + v / 100 * (W - m.l - m.r), y = v => H - m.b - v / 100 * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter of distress pillar score against earnings-quality pillar score for ${SC.length} companies">`;
+  [0, 25, 50, 75, 100].forEach(v => { s += `<line class="grid" x1="${x(0)}" x2="${x(100)}" y1="${y(v)}" y2="${y(v)}"/><line class="grid" y1="${y(0)}" y2="${y(100)}" x1="${x(v)}" x2="${x(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text><text x="${x(v)}" y="${H - m.b + 18}" text-anchor="middle">${v}</text>`; });
+  s += `<line class="axis" x1="${x(0)}" x2="${x(100)}" y1="${y(0)}" y2="${y(0)}"/><line class="axis" x1="${x(0)}" x2="${x(0)}" y1="${y(0)}" y2="${y(100)}"/>`;
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 10}" text-anchor="middle">Distress pillar (7 models; 0 = all Safe, 100 = all Distress)</text>`;
+  s += `<text transform="translate(14 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">Earnings-quality pillar (4 tests; 100 = all Flag)</text>`;
+  const order = { Monitor: 0, Watchlist: 1, Investigate: 2 };
+  const pts = SC.filter(c => c.pillars.Distress != null && c.pillars['Earnings quality'] != null).sort((a, b) => order[a.status] - order[b.status]);
+  const shape = (st, cx, cy, r) => st === 'Investigate' ? `<path class="ring" d="M${cx} ${cy - r - 2}L${cx + r + 2} ${cy}L${cx} ${cy + r + 2}L${cx - r - 2} ${cy}Z" fill="var(--crit)" stroke="var(--surface)" stroke-width="2"/>`
+    : st === 'Watchlist' ? `<path class="ring" d="M${cx} ${cy - r - 1}L${cx + r + 2} ${cy + r}L${cx - r - 2} ${cy + r}Z" fill="var(--warn)" stroke="var(--surface)" stroke-width="2" stroke-linejoin="round"/>`
+    : `<circle class="ring" cx="${cx}" cy="${cy}" r="${r}" fill="var(--good)" stroke="var(--surface)" stroke-width="2"/>`;
+  pts.forEach(c => {
+    const cx = x(c.pillars.Distress), cy = y(c.pillars['Earnings quality']);
+    s += `<g class="pt" tabindex="0" role="link" aria-label="${esc(c.short)}, ${c.status}, score ${nf(c.ews)}" data-go="${esc(c.ticker)}" ${tipAttr(c.name + '\nScore ' + nf(c.ews) + ' · ' + c.status + '\nDistress ' + nf(c.pillars.Distress) + ' · Earnings quality ' + nf(c.pillars['Earnings quality']))}>${shape(c.status, cx, cy, 6)}<circle class="hit" cx="${cx}" cy="${cy}" r="13"/></g>`;
+  });
+  // direct labels for the companies that matter (Investigate + Watchlist), greedy collision avoidance
+  const placed = []; const labs = pts.filter(c => c.status !== 'Monitor').sort((a, b) => b.ews - a.ews);
+  labs.forEach(c => {
+    const cx = x(c.pillars.Distress), cy = y(c.pillars['Earnings quality']), w = c.short.length * 6.3 + 4, h = 13;
+    const cand = [[10, -7, 'start'], [10, 14, 'start'], [-10, -7, 'end'], [-10, 14, 'end'], [0, -14, 'middle'], [0, 22, 'middle']];
+    for (const [dx, dy, an] of cand) {
+      const tx = cx + dx, ty = cy + dy; const x0 = an === 'start' ? tx : an === 'end' ? tx - w : tx - w / 2;
+      const box = [x0, ty - h + 2, x0 + w, ty + 3];
+      if (box[0] < m.l || box[2] > W - 4 || box[1] < 2 || box[3] > H - m.b) continue;
+      if (placed.some(p => !(box[2] < p[0] || box[0] > p[2] || box[3] < p[1] || box[1] > p[3]))) continue;
+      placed.push(box); s += `<text class="lab" x="${tx}" y="${ty}" text-anchor="${an}">${esc(c.short)}</text>`; break;
+    }
+  });
+  return s + '</svg>';
+}
+function scatterLegend() { return `<div class="legend"><span><span class="gl good" style="display:inline-flex">${glyph('good')}</span>Monitor</span><span><span class="gl warn" style="display:inline-flex">${glyph('warn')}</span>Watchlist</span><span><span class="gl crit" style="display:inline-flex">${glyph('crit')}</span>Investigate</span><span class="muted">Click a point to open the company brief. Labelled: Watchlist and Investigate.</span></div>`; }
+function scatterTable() {
+  return `<table><thead><tr><th>Company</th><th class="num">Distress</th><th class="num">Earnings quality</th><th class="num">Cash &amp; leverage</th><th>Status</th></tr></thead><tbody>${SC.map(c => `<tr class="click" tabindex="0" data-go="${esc(c.ticker)}"><td class="co">${esc(c.short)}</td><td class="num">${nf(c.pillars.Distress)}</td><td class="num">${nf(c.pillars['Earnings quality'])}</td><td class="num">${nf(c.pillars['Cash & leverage'])}</td><td>${statusChip(c.status)}</td></tr>`).join('')}</tbody></table>`;
+}
+function sectorData() {
+  const g = {}; SC.forEach(c => { (g[c.sector] = g[c.sector] || []).push(c.ews); });
+  return Object.entries(g).filter(([, a]) => a.length >= 2).map(([s, a]) => ({ s, n: a.length, avg: a.reduce((x, y) => x + y, 0) / a.length })).sort((a, b) => b.avg - a.avg);
+}
+function sectorSVG(data) {
+  const rowH = 30, W = 560, m = { l: 150, r: 56, t: 6, b: 22 }, H = m.t + m.b + rowH * data.length;
+  const mx = Math.max(30, ...data.map(d => d.avg)) * 1.1; const x = v => m.l + v / mx * (W - m.l - m.r);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average early-warning score by sector">`;
+  [0, 10, 20, 30].filter(v => v <= mx).forEach(v => { s += `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}"/><text x="${x(v)}" y="${H - 6}" text-anchor="middle">${v}</text>`; });
+  data.forEach((d, i) => { const yy = m.t + i * rowH; s += `<text x="${m.l - 8}" y="${yy + 19}" text-anchor="end" class="lab">${esc(d.s)}</text><text x="${m.l - 8}" y="${yy + 19}" dy="0" text-anchor="end" style="display:none"></text>
+    <rect x="${x(0)}" y="${yy + 6}" width="${Math.max(2, x(d.avg) - x(0))}" height="16" rx="3" fill="var(--s1)" ${tipAttr(d.s + '\nAverage score ' + nf(d.avg) + ' across ' + d.n + ' companies')}/><text x="${x(d.avg) + 6}" y="${yy + 19}">${nf(d.avg)} <tspan class="muted">(n=${d.n})</tspan></text>`; });
+  return s + '</svg>';
+}
+function viewHome() {
+  const k = counts(); const pf = D.portfolio;
+  const tile = (key, cls, label, n, d) => `<button class="tile ${cls}" type="button" data-filter="${key}" aria-pressed="${state.filter === key}"><div class="n tnum">${n}</div><div class="l">${key === 'out' ? '' : `<span class="gl ${cls}" style="display:inline-flex">${glyph(cls)}</span>`}${label}</div><div class="d">${d}</div></button>`;
+  const sd = sectorData();
+  const mv = SC.filter(c => c.delta != null).sort((a, b) => b.delta - a.delta);
+  const ups = mv.slice(0, 3), dns = mv.slice(-3).reverse();
+  const mvRow = c => `<a href="#/brief/${esc(c.ticker)}"><span>${esc(c.short)} <span class="muted xs">${nf(c.prior)} → ${nf(c.ews)}</span></span>${deltaCell(c)}</a>`;
+  return `<div class="grid">
+    <div class="strip4" role="group" aria-label="Filter the priority queue by status">
+      ${tile('Investigate', 'crit', 'Investigate', k.Investigate, 'Open a credit review')}
+      ${tile('Watchlist', 'warn', 'Watchlist', k.Watchlist, 'Re-score next quarter')}
+      ${tile('Monitor', 'good', 'Monitor', k.Monitor, 'Routine review')}
+      ${tile('out', 'na', 'Out of scope', D.meta.n_out_of_scope, 'Banks, insurers, NBFCs')}
+    </div>
+    <div class="home-cols">
+      <section class="card"><div class="card-head"><div><h3>Priority queue</h3><p class="sub">${state.filter === 'all' ? 'Scored companies ranked by early-warning score. Click a row for the full brief.' : state.filter === 'out' ? 'Financial firms are not scored.' : 'Filtered to ' + esc(state.filter) + '. Click a row for the full brief.'}${state.filter !== 'all' ? ' <button class="linkbtn" type="button" data-filter="all">Clear filter</button>' : ''}</p></div></div>${queueTable()}</section>
+      ${chartCard('c-scatter', 'Where the risk sits', 'Distress against earnings quality. Top-right means both pillars are adverse.', scatterSVG() + scatterLegend(), scatterTable())}
+    </div>
+    <div class="two">
+      <section class="card"><h3>What stands out</h3><p class="sub">Computed from the scores; it updates with every rebuild.</p><ul class="finds">${pf.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul></section>
+      ${aiCard(pf.ai, { title: 'Portfolio brief' })}
+    </div>
+    <div class="two">
+      <section class="card"><h3>Biggest moves since last year</h3><p class="sub">Score change between the prior and latest fiscal year, same method.</p>
+        <div class="mv"><div class="xs muted" style="padding:0 8px">Deteriorating</div>${ups.map(mvRow).join('')}<div class="xs muted" style="padding:8px 8px 0">Improving</div>${dns.map(mvRow).join('')}</div></section>
+      ${chartCard('c-sector', 'Average score by sector', 'Sectors with two or more scored companies. Higher means more adverse signals.', sectorSVG(sd), `<table><thead><tr><th>Sector</th><th class="num">Companies</th><th class="num">Average score</th></tr></thead><tbody>${sd.map(d => `<tr><td>${esc(d.s)}</td><td class="num">${d.n}</td><td class="num">${nf(d.avg)}</td></tr>`).join('')}</tbody></table>`)}
+    </div></div>`;
+}
+
+/* ---------- BRIEF ---------- */
+function bandBar(c) {
+  const a = P.bands.amber, r = P.bands.red; const mx = Math.max(60, Math.ceil((c.ews + 6) / 10) * 10); const pc = v => Math.min(100, v / mx * 100);
+  return `<div class="bandwrap"><div class="band" role="img" aria-label="Score ${nf(c.ews)} on a scale where ${a} starts Watchlist and ${r} starts Investigate">
+    <i style="width:${pc(a)}%;background:var(--good-w);box-shadow:inset 0 0 0 1px var(--good)"></i><i style="width:${pc(r) - pc(a)}%;background:var(--warn-w);box-shadow:inset 0 0 0 1px var(--warn)"></i><i style="width:${100 - pc(r)}%;background:var(--crit-w);box-shadow:inset 0 0 0 1px var(--crit)"></i></div>
+    <div class="mark" style="left:${pc(c.ews)}%">${nf(c.ews)}</div>${c.prior != null ? `<div class="mark p" style="left:${pc(c.prior)}%">last yr ${nf(c.prior)}</div>` : ''}
+    <div class="ticks"><span>0 · Monitor</span><span style="margin-left:${pc(a) - 12}%">${a}</span><span style="margin-left:auto;margin-right:${100 - pc(r) - 20}%">${r} · Investigate</span><span>${mx}</span></div></div>`;
+}
+function pillarsCard(c) {
+  const w = P.pillars; const nm = { 'Distress': 'Distress', 'Earnings quality': 'Earnings quality', 'Cash & leverage': 'Cash & leverage' };
+  return `<section class="card"><h3>What drives the score</h3><p class="sub">Each pillar is the share of its signals that are adverse (0 = all clear, 100 = all adverse). Score = weighted average.</p>
+  ${Object.keys(w).map(k => { const v = c.pillars[k]; return `<div class="pill-row"><div><b>${nm[k]}</b><span class="w">weight ${Math.round(w[k] * 100)}%</span></div><div class="t" ${tipAttr(k + ': ' + (v == null ? 'not enough signals' : nf(v)))}>${v == null ? '' : `<i style="width:${v}%"></i>`}</div><div class="tnum"><b>${v == null ? 'n/a' : nf(v)}</b></div></div>`; }).join('')}</section>`;
+}
+function strip(c) {
+  const rows = c.signals.filter(s => s.pillar === 'Distress'); const k = c.conflict || {};
+  const sum = k.n_models ? (k.conflict ? `<span class="chip warn">${glyph('warn')}Models disagree</span><span>${k.n_distress} say Distress · ${k.n_safe} Safe · ${k.n_grey} Grey</span>` : (k.n_distress ? `<span class="chip crit">${glyph('crit')}Models agree: distress</span>` : `<span class="chip good">${glyph('good')}Models agree</span><span>${k.n_safe} Safe${k.n_grey ? ' · ' + k.n_grey + ' Grey' : ''}</span>`)) : '';
+  const zone = (r, v) => { const on = r.verdict === v; const cls = v === 'Safe' ? 'g' : v === 'Grey' ? 'w' : 'c'; return `<div class="z ${cls} ${r.verdict ? '' : 'off'}">${on ? vGlyph(v) : ''}</div>`; };
+  return `<section class="card"><h3>Do the distress models agree?</h3><p class="sub">Seven models, each with its own formula and cut-offs. Disagreement is itself a signal: check the inputs before acting.</p>
+  <div class="sumline">${sum}</div>
+  <div class="vstrip" role="table" aria-label="Distress model verdicts"><div class="h" style="text-align:left">Model</div><div class="h">Safe</div><div class="h">Grey</div><div class="h">Distress</div><div class="h" style="text-align:right">Score</div>
+  ${rows.map(r => `<div class="nm" ${tipAttr(r.rule)}>${esc(pretty(r.name))}</div>${zone(r, 'Safe')}${zone(r, 'Grey')}${zone(r, 'Distress')}<div class="v">${r.verdict ? sig3(r.value) : '<span class="muted xs">n/a</span>'}</div>`).join('')}</div>
+  <p class="rule" style="margin-top:10px">Hover a model name for its cut-offs. Grey is a zone between safe and distressed, not a missing value.</p></section>`;
+}
+function sigTable(c, pillar, title, sub) {
+  const rows = c.signals.filter(s => s.pillar === pillar);
+  return `<section class="card"><h3>${title}</h3><p class="sub">${sub}</p><div class="tbl-wrap"><table><thead><tr><th>Signal</th><th class="num">Value</th><th>Verdict</th><th>Rule</th></tr></thead><tbody>
+  ${rows.map(r => `<tr><td class="co">${esc(pretty(r.name))}</td><td class="num">${r.value == null ? (r.note ? `<span class="muted xs">${esc(r.note)}</span>` : '—') : sig3(r.value)}</td><td>${verdictChip(r.verdict)}</td><td class="rule">${esc(r.rule)}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+function breaksCard(c) {
+  const t = c.trend || [], o = c.outliers || [];
+  const li = (ic, txt, name) => `<li><span class="gl warn" style="display:inline-flex">${glyph('warn')}</span><span><b>${esc(name)}.</b> ${esc(txt)}</span></li>`;
+  const items = t.map(x => li(0, x.text, x.flag)).concat(o.map(x => li(0, x.text, 'Peer outlier')));
+  return `<section class="card"><h3>Year-on-year breaks and peer outliers</h3><p class="sub">What changed against last year, and where this company sits against peers.</p>${items.length ? `<ul class="list">${items.join('')}</ul>` : `<p class="muted"><span class="gl good" style="display:inline-flex;vertical-align:middle;margin-right:6px">${glyph('good')}</span>No year-on-year breaks and no adverse peer outliers.</p>`}</section>`;
+}
+function miniBars(c, key, label) {
+  const pts = c.series.filter(s => s[key] != null); if (!pts.length) return `<div class="mini"><h4>${label}</h4><p class="muted small">No data</p></div>`;
+  const W = 250, H = 120, m = { l: 6, r: 6, t: 14, b: 20 }; const vals = pts.map(p => p[key]); const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  const y = v => m.t + (hi - v) / ((hi - lo) || 1) * (H - m.t - m.b); const bw = (W - m.l - m.r) / pts.length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} by fiscal year"><line class="axis" x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  pts.forEach((p, i) => { const x0 = m.l + i * bw + bw * .18, w = bw * .64, v = p[key], y1 = y(Math.max(v, 0)), hgt = Math.max(2, Math.abs(y(v) - y(0)));
+    s += `<rect x="${x0}" y="${v >= 0 ? y1 : y(0)}" width="${w}" height="${hgt}" rx="3" fill="var(--s1)" ${tipAttr('FY' + p.year + '\n' + label + ': ' + cr(v) + (c.currency_issue ? ' (USD as reported)' : ' ₹ crore'))}/><text x="${x0 + w / 2}" y="${H - 6}" text-anchor="middle">${String(p.year).slice(2)}</text>`;
+    if (i === pts.length - 1) s += `<text class="lab" x="${x0 + w / 2}" y="${v >= 0 ? y1 - 4 : y(0) - 5}" text-anchor="middle">${cr(v)}</text>`; });
+  return `<div class="mini"><h4>${label}</h4>${s}</svg></div>`;
+}
+function trendCard(c) {
+  const mk = (k, l) => miniBars(c, k, l);
+  const tbl = `<table><thead><tr><th>FY</th><th class="num">Revenue</th><th class="num">Net income</th><th class="num">CFO</th><th class="num">Total debt</th></tr></thead><tbody>${c.series.map(s => `<tr><td>${s.year}</td><td class="num">${cr(s.revenue)}</td><td class="num">${cr(s.net_income)}</td><td class="num">${cr(s.cfo)}</td><td class="num">${cr(s.total_debt)}</td></tr>`).join('')}</tbody></table>`;
+  return chartCard('c-trend', 'Financial trend', c.currency_issue ? 'Amounts are in USD as reported by the source (see Data &amp; limits). One axis per chart.' : '₹ crore, one axis per chart so scales never mislead.', `<div class="minis">${mk('revenue', 'Revenue')}${mk('net_income', 'Net income')}${mk('cfo', 'Operating cash flow')}${mk('total_debt', 'Total debt')}</div>`, tbl);
+}
+function trajCard(c) {
+  const years = [...new Set(SC.flatMap(x => x.history.map(h => h.year)))].sort();
+  if (years.length < 2) return '';
+  const med = years.map(y => median(SC.map(x => (x.history.find(h => h.year === y) || {}).ews)));
+  const mine = years.map(y => (c.history.find(h => h.year === y) || {}).ews);
+  const W = 520, H = 230, m = { l: 40, r: 84, t: 14, b: 30 }; const top = Math.max(60, Math.ceil((Math.max(...mine.filter(v => v != null), ...med.filter(v => v != null)) + 5) / 10) * 10);
+  const x = i => m.l + (years.length === 1 ? 0 : i / (years.length - 1)) * (W - m.l - m.r), y = v => H - m.b - v / top * (H - m.t - m.b);
+  const a = P.bands.amber, r = P.bands.red;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Early-warning score by as-of year for ${esc(c.short)} against the Nifty 50 median">`;
+  s += `<rect x="${m.l}" y="${y(a)}" width="${W - m.l - m.r}" height="${y(0) - y(a)}" fill="var(--good-w)"/><rect x="${m.l}" y="${y(r)}" width="${W - m.l - m.r}" height="${y(a) - y(r)}" fill="var(--warn-w)"/><rect x="${m.l}" y="${y(top)}" width="${W - m.l - m.r}" height="${y(r) - y(top)}" fill="var(--crit-w)"/>`;
+  [0, 25, 45].forEach(v => s += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`);
+  s += `<text x="${W - m.r + 6}" y="${y(a / 2) + 4}">Monitor</text><text x="${W - m.r + 6}" y="${y((a + r) / 2) + 4}">Watchlist</text><text x="${W - m.r + 6}" y="${y((r + top) / 2) + 4}">Investigate</text>`;
+  const line = (arr, col, dash) => { const pts = arr.map((v, i) => v == null ? null : [x(i), y(v)]).filter(Boolean); return pts.length ? `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" ${dash ? 'stroke-dasharray="1 5"' : ''}/>` : ''; };
+  s += line(med, 'var(--s-muted)', true) + line(mine, 'var(--s1)', false);
+  years.forEach((yr, i) => { s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">FY${yr}</text>`;
+    if (mine[i] != null) s += `<circle cx="${x(i)}" cy="${y(mine[i])}" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" ${tipAttr('FY' + yr + ' data\n' + c.short + ': ' + nf(mine[i]) + (med[i] != null ? '\nNifty 50 median: ' + nf(med[i]) : ''))}/><text class="lab" x="${x(i)}" y="${y(mine[i]) - 10}" text-anchor="${i === years.length - 1 ? 'end' : 'middle'}" dx="${i === years.length - 1 ? 4 : 0}">${nf(mine[i])}</text>`; });
+  s += '</svg>';
+  const leg = `<div class="legend"><span><i style="background:var(--s1)"></i>${esc(c.short)}</span><span><i style="background:repeating-linear-gradient(90deg,var(--s-muted) 0 2px,transparent 2px 6px)"></i>Nifty 50 median</span></div>`;
+  const tbl = `<table><thead><tr><th>As-of year</th><th class="num">${esc(c.short)}</th><th class="num">Nifty 50 median</th></tr></thead><tbody>${years.map((yr, i) => `<tr><td>FY${yr}</td><td class="num">${nf(mine[i])}</td><td class="num">${nf(med[i])}</td></tr>`).join('')}</tbody></table>`;
+  return chartCard('c-traj', 'Score over time', 'Each year is scored using only the data available at that date.', s + leg, tbl);
+}
+function viewBrief() {
+  const c = BY[state.sel] || SC[0]; if (!c) return '<p>No data.</p>';
+  const opts = ['Investigate', 'Watchlist', 'Monitor'].map(st => `<optgroup label="${st}">${SC.filter(x => x.status === st).map(x => `<option value="${esc(x.ticker)}" ${x.ticker === c.ticker ? 'selected' : ''}>${esc(x.name)} (${nf(x.ews)})</option>`).join('')}</optgroup>`).join('')
+    + (OUT.length ? `<optgroup label="Out of scope">${OUT.map(x => `<option value="${esc(x.ticker)}" ${x.ticker === c.ticker ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>` : '');
+  const idx = SC.indexOf(c);
+  const picker = `<div class="sel-row"><label for="pick" class="sr">Company</label><select id="pick" aria-label="Company">${opts}</select>
+    <button class="linkbtn" type="button" data-step="-1" ${idx <= 0 ? 'disabled' : ''}>← Higher score</button><button class="linkbtn" type="button" data-step="1" ${idx < 0 || idx >= SC.length - 1 ? 'disabled' : ''}>Lower score →</button></div>`;
+  if (c.scope !== 'Scored') return picker + `<section class="card"><h2>${esc(c.name)}</h2><p class="sub">${esc(c.sector)}</p><p style="max-width:62ch">Not scored. Manufacturing-style distress models and working-capital ratios do not describe a bank, insurer or lender, so this firm is left out rather than given a misleading number. A lending-specific lens (capital adequacy, asset quality, funding) would need data this workbook does not carry.</p></section>`;
+  const k = c.conflict || {};
+  const issue = c.data_note ? `<div class="warnline"><span class="gl warn">${glyph('warn')}</span><span>${esc(c.data_note)}</span></div>` : '';
+  const ctx = c.context ? `<p class="small muted" style="margin-top:10px;max-width:68ch"><b>Sector context.</b> ${esc(c.context)}</p>` : '';
+  const dv = (D.market && (D.market.rows.find(r => r.ticker === c.ticker))) ? marketLine(c) : '';
+  return `<div class="grid">${picker}
+  <section class="card"><div class="brief-head"><div><h2>${esc(c.name)}</h2><p class="muted" style="margin-top:4px">${esc(c.ticker)} · ${esc(c.sector)} · FY${c.fy} · data confidence <span class="badge conf-${esc(c.confidence.label)}">${esc(c.confidence.label)} (${Math.round(c.confidence.pct)}%)</span></p>
+    <div class="scoreblock" style="margin-top:14px"><div class="bigscore tnum">${nf(c.ews)}</div><div>${statusChip(c.status)}<div class="small muted" style="margin-top:6px">${c.delta == null ? 'No comparable prior year' : (c.delta > 0 ? '▲ ' : c.delta < 0 ? '▼ ' : '') + nf(Math.abs(c.delta)) + ' points vs last year'}</div></div></div></div>
+    <div>${bandBar(c)}</div></div>
+    <div class="warnline" style="background:var(--surface2);align-items:center"><span class="gl na" style="--c:var(--s1)">${infoIcon.replace('currentColor', 'var(--s1)')}</span><span><b>Suggested action.</b> ${esc(c.action)}</span></div>${issue}${dv}${ctx}</section>
+  ${aiCard(c.ai)}
+  <div class="two">${pillarsCard(c)}${breaksCard(c)}</div>
+  ${strip(c)}
+  <div class="two">${sigTable(c, 'Earnings quality', 'Are profits backed by cash?', 'Four forensic and accrual tests.')}${sigTable(c, 'Cash & leverage', 'Can it carry its debt?', 'Five cash-conversion and leverage tests from the latest year.')}</div>
+  <div class="two">${trendCard(c)}${trajCard(c)}</div></div>`;
+}
+
+/* ---------- MATRIX ---------- */
+function viewMatrix() {
+  const names = [...P.distress, ...P.quality, ...P.cash].map(x => x[0]);
+  const groups = [['Distress', P.distress.length], ['Earnings quality', P.quality.length], ['Cash & leverage', P.cash.length]];
+  const sectors = [...new Set(SC.map(c => c.sector))].sort();
+  let rows = SC.slice(); if (state.mfilter !== 'all') rows = rows.filter(c => c.status === state.mfilter); if (state.sector !== 'all') rows = rows.filter(c => c.sector === state.sector);
+  const fire = names.map(n => rows.filter(c => c.signals.some(s => s.name === n && (s.verdict === 'Distress' || s.verdict === 'Flag'))).length);
+  const cell = (c, n) => { const s = c.signals.find(x => x.name === n); const tx = s && s.verdict ? `${c.short}\n${pretty(n)}: ${sig3(s.value)}${s.note ? ' (' + s.note + ')' : ''} → ${s.verdict}\n${s.rule}` : `${c.short}\n${pretty(n)}: not computable${s && s.note ? ' (' + s.note + ')' : ''}`; return `<td ${tipAttr(tx)} tabindex="0">${vGlyph(s && s.verdict)}</td>`; };
+  const fb = (k, l) => `<button class="linkbtn" type="button" data-mf="${k}" aria-pressed="${state.mfilter === k}">${l}</button>`;
+  return `<div class="grid"><section class="card"><h3>Signal matrix</h3><p class="sub">Every scored company against every signal, ranked by score. Scan a column to see which signals fire most; scan a row to see how consistent the evidence is.</p>
+  <div class="filters">${fb('all', 'All')}${fb('Investigate', 'Investigate')}${fb('Watchlist', 'Watchlist')}${fb('Monitor', 'Monitor')}
+  <label class="sr" for="sec">Sector</label><select id="sec"><option value="all">All sectors</option>${sectors.map(s => `<option ${s === state.sector ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+  <div class="legend" style="margin:0 0 10px"><span><span class="gl good" style="display:inline-flex">${glyph('good')}</span>Safe / clear</span><span><span class="gl warn" style="display:inline-flex">${glyph('warn')}</span>Grey / watch</span><span><span class="gl crit" style="display:inline-flex">${glyph('crit')}</span>Distress / flag</span><span><span class="gl na" style="display:inline-flex">${glyph('na')}</span>Not computable</span><span>Hover or focus a cell for the value and rule.</span></div>
+  <div class="tbl-wrap"><table class="mx"><thead><tr><th class="c1" rowspan="2">Company · score</th>${groups.map(([g, n]) => `<th class="grp" colspan="${n}">${g}</th>`).join('')}</tr><tr>${names.map(n => `<th ${tipAttr(pretty(n) + '\n' + ([...P.distress, ...P.quality, ...P.cash].find(x => x[0] === n) || [0, ''])[1])}>${esc(short(n))}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(c => `<tr><td class="c1"><a href="#/brief/${esc(c.ticker)}" style="color:inherit;text-decoration:none;font-weight:600">${esc(c.short)}</a><span class="sc">${nf(c.ews)}</span> <span class="gl ${ST[c.status]}" style="display:inline-flex;vertical-align:middle;margin-left:4px" ${tipAttr(c.status)}>${glyph(ST[c.status])}</span></td>${names.map(n => cell(c, n)).join('')}</tr>`).join('')}</tbody>
+  <tfoot><tr><td class="c1" style="text-align:left"><b>Distress / flag count</b></td>${fire.map(n => `<td>${n}</td>`).join('')}</tr></tfoot></table></div>
+  ${rows.length === 0 ? '<p class="muted" style="margin-top:12px">No companies match these filters.</p>' : ''}</section></div>`;
+}
+
+/* ---------- MARKET (only when a snapshot was embedded) ---------- */
+function marketLine(c) {
+  const r = D.market.rows.find(x => x.ticker === c.ticker); if (!r) return '';
+  const dv = divergence(c.band, r.market_stress);
+  return `<div class="warnline" style="background:var(--surface2)"><span class="gl ${r.market_stress === 'Stress' ? 'crit' : r.market_stress === 'Watch' ? 'warn' : 'good'}">${glyph(r.market_stress === 'Stress' ? 'crit' : r.market_stress === 'Watch' ? 'warn' : 'good')}</span><span><b>Market check (${esc(D.market.asof)}).</b> Share price is ${(r.drawdown_from_52w_high * 100 || 0).toFixed(0)}% from its 52-week high; ${(r['1y_return'] * 100).toFixed(0)}% over a year. ${dv ? esc(dv) + '.' : 'Market and fundamentals are not in conflict.'}</span></div>`;
+}
+function divergence(band, ms) {
+  if (!band || !ms) return null;
+  if (ms === 'Stress' && band === 'Green') return 'The market is pricing stress that the fundamentals do not show yet';
+  if (ms === 'Calm' && band === 'Red') return 'Fundamentals look weak but the market is calm (possible complacency)';
+  if (ms === 'Stress' && band === 'Red') return 'Fundamentals and market agree: stress';
+  return null;
+}
+function viewMarket() {
+  const rows = D.market.rows.map(r => ({ r, c: BY[r.ticker] })).filter(x => x.c && x.c.scope === 'Scored');
+  return `<section class="card"><h3>Market check</h3><p class="sub">One-year price history as a second opinion on the fundamentals (snapshot ${esc(D.market.asof)}). Divergence is where to look first.</p><div class="tbl-wrap"><table><thead><tr><th>Company</th><th>Fundamentals</th><th class="num">1y return</th><th class="num">Drawdown</th><th class="num">Vs Nifty 50</th><th>Market</th><th>Reading</th></tr></thead><tbody>
+  ${rows.map(({ r, c }) => `<tr class="click" tabindex="0" data-go="${esc(c.ticker)}"><td class="co">${esc(c.short)}</td><td>${statusChip(c.status)}</td><td class="num">${(r['1y_return'] * 100).toFixed(0)}%</td><td class="num">${(r.drawdown_from_52w_high * 100).toFixed(0)}%</td><td class="num">${r.return_vs_nifty_50 == null ? '—' : (r.return_vs_nifty_50 * 100).toFixed(0) + ' pp'}</td><td>${esc(r.market_stress)}</td><td class="small">${esc(divergence(c.band, r.market_stress) || '')}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+
+/* ---------- METHOD & AI ---------- */
+function viewMethod() {
+  const w = P.pillars; const ex = SC[0]; const pl = ex.pillars;
+  const calc = Object.keys(w).filter(k => pl[k] != null).map(k => `${nf(pl[k])} × ${w[k]}`).join(' + ');
+  const aiAll = [...SC.map(c => c.ai), D.portfolio.ai]; const tot = aiAll.reduce((a, x) => a + x.n_checked, 0), okk = aiAll.reduce((a, x) => a + x.n_ok, 0), nv = aiAll.filter(x => x.verified).length;
+  const sigRows = (arr, p) => arr.map(([n, r]) => `<tr><td class="co">${esc(pretty(n))}</td><td>${p}</td><td class="rule">${esc(r)}</td></tr>`).join('');
+  return `<div class="grid">
+  <section class="card"><h3>How the early-warning score is built</h3><p class="sub">A transparent weighted index, not a black box. Every threshold is on this page and in the code.</p>
+    <ol class="steps"><li><div><b>Sixteen signals</b> are computed from the latest complete fiscal year: seven distress models, four earnings-quality tests and five cash and leverage tests.</div></li>
+    <li><div>Each signal gets a <b>verdict</b> from its published cut-off: clear (0), watch or grey (0.5), flag or distress (1).</div></li>
+    <li><div>Verdicts average into <b>three pillars</b> scored 0 to 100. A pillar only counts if enough of its signals could be computed.</div></li>
+    <li><div>The pillars combine with weights <b>${Object.entries(w).map(([k, v]) => k + ' ' + Math.round(v * 100) + '%').join(', ')}</b>, re-normalised over the pillars available.</div></li>
+    <li><div>The score maps to a status: <b>Monitor</b> below ${P.bands.amber}, <b>Watchlist</b> from ${P.bands.amber}, <b>Investigate</b> from ${P.bands.red}.</div></li></ol>
+    <p style="margin-top:14px"><b>Worked example, ${esc(ex.short)}:</b> ${esc(calc)} = <b>${nf(ex.ews)}</b> → ${statusChip(ex.status)}</p></section>
+  <section class="card"><h3>Signals and cut-offs</h3><p class="sub">Verdict rules applied to each signal.</p><div class="tbl-wrap"><table><thead><tr><th>Signal</th><th>Pillar</th><th>Rule</th></tr></thead><tbody>${sigRows(P.distress, 'Distress')}${sigRows(P.quality, 'Earnings quality')}${sigRows(P.cash, 'Cash &amp; leverage')}</tbody></table></div></section>
+  <section class="card"><h3>Judgement calls to disclose</h3><ul class="finds">
+    <li><b>Montier C-Score is stricter than usual.</b> The adapted six-test score reads 4 or more for 46% of the Nifty 50, so a Flag needs 5 or more and 4 is Watch. The cut-off was chosen after seeing that distribution.</li>
+    <li><b>Ohlson and Fulmer are India-adapted, not recalibrated.</b> Ohlson's size term uses log of assets in ₹ crore, Fulmer uses PPE for tangible assets, and the Ohlson probability bands (10% and 50%) are analyst-set. Published Fulmer definitions also differ between sources.</li>
+    <li><b>Altman Z″ is used without the 3.25 emerging-market constant,</b> so its cut-offs are 1.1 and 2.6.</li>
+    <li><b>Piotroski measures change, not level.</b> A strong, stable company can score low if margins or turnover did not improve year on year.</li>
+    <li><b>Structural leverage looks like distress.</b> Utilities, telecoms and airlines carry large long-dated or lease debt, which is why model conflict is shown and why sector context is passed to the notes.</li>
+    <li><b>Data handling.</b> The latest year with enough data is scored; a prior year is used only if it is the immediately preceding fiscal year; size-dependent signals are dropped where the source currency is wrong.</li>
+    <li><b>Not validated as a predictor.</b> The workbook holds about four years per company, too short to back-test against defaults. Treat the score as a screen for where to look.</li></ul></section>
+  <section class="card"><h3>How AI is used, and how it is checked</h3><p class="sub">AI writes the analyst note. It never touches raw statements and never does arithmetic.</p>
+    <ol class="steps"><li><div><b>Evidence.</b> The scoring engine builds a small JSON for each company: score, pillars, every signal and verdict, model conflicts, trend breaks, peer outliers, data confidence and sector context.</div></li>
+    <li><div><b>Note.</b> The model is told to use only numbers in that evidence, state the status exactly once, connect signals across pillars, never allege fraud, and say what to check next.</div></li>
+    <li><div><b>Verifier.</b> A script extracts every figure in the note and matches it to the evidence, and checks the status word. A note that fails is rejected, retried once with the failures listed, then replaced by a rule-based summary.</div></li>
+    <li><div><b>Display.</b> The badge shows how many figures matched. If the underlying data changes, the saved note is detected as stale by its evidence hash and is not shown as current.</div></li></ol>
+    <p style="margin-top:14px"><b>Result for this build:</b> <span class="vbadge"><span class="gl good">${glyph('good')}</span>${nv} of ${aiAll.length} notes verified · ${okk} of ${tot} figures matched</span></p>
+    <p class="small muted" style="margin-top:10px;max-width:72ch"><b>What the verifier does not catch.</b> It confirms each quoted figure exists in the evidence, not that it is attached to the right metric, and it cannot judge reasoning. Notes in this build were drafted by Claude in-session from the evidence, not by a live API call; <code>generate_ai_notes.py</code> regenerates them with your own key.</p>
+    <details class="ev"><summary>Show the instructions the model is given</summary><pre>${esc(D.prompt)}</pre></details></section></div>`;
+}
+
+/* ---------- DATA & LIMITS ---------- */
+function viewData() {
+  const cov = D.coverage; const issues = Object.entries(P.data_issues);
+  const nes = C.filter(c => c.data_note && !c.currency_issue);
+  return `<div class="grid"><div class="two">
+  <section class="card"><h3>Sources</h3><dl class="kv small" style="margin-top:8px">
+    <dt>Financial statements</dt><dd>${esc(D.meta.source)}. Annual, FY${D.meta.years[0]} to FY${D.meta.fy}, converted from rupees to ₹ crore. ${D.meta.raw_observations.toLocaleString('en-IN')} raw line items are kept in the workbook for audit.</dd>
+    <dt>Universe</dt><dd>${D.meta.n_total} companies in the workbook: ${D.meta.n_scored} scored, ${D.meta.n_out_of_scope} financial firms out of scope${D.meta.n_insufficient ? ', ' + D.meta.n_insufficient + ' with insufficient data' : ''}.</dd>
+    <dt>Refresh</dt><dd>Statements update when the workbook is replaced; run <code>python build_dashboard.py</code> and every score, status change, finding and note-staleness check recalculates. <code>--market</code> adds a price-stress snapshot.</dd>
+    <dt>Not included</dt><dd>Credit-rating reports, quarterly results, notes to accounts and live prices (unless built with <code>--market</code>).</dd></dl></section>
+  <section class="card"><h3>Known data issues</h3><ul class="finds">
+    ${issues.map(([t, m]) => `<li><b>${esc((BY[t] || {}).short || t)}.</b> ${esc(m)}</li>`).join('')}
+    ${nes.map(c => `<li><b>${esc(c.short)}.</b> ${esc(c.data_note)}</li>`).join('')}
+    <li><b>Universe file.</b> Confirm the company list against NSE's official Nifty 50 constituents for your as-of date.</li>
+    <li><b>Yahoo Finance coverage varies</b> by company and year; missing inputs are never imputed, so a model that needs them shows n/a.</li></ul></section></div>
+  <section class="card"><h3>Which models could be computed</h3><p class="sub">Number of the ${SC.length} scored companies for which each signal had every required input.</p>
+    ${cov.map(c => `<div class="cov"><div>${esc(pretty(c.name))}<div class="xs muted">${esc(c.pillar)}</div></div><div class="t"><i style="width:${c.calculated / c.total * 100}%"></i></div><div class="tnum" style="text-align:right">${c.calculated} / ${c.total}</div></div>`).join('')}
+    <p class="small muted" style="margin-top:12px">Original Altman Z and the Kaplan-Zingales index are not computed: they need historical market capitalisation, which the workbook does not hold.</p></section>
+  <section class="card"><h3>Out of scope</h3><p class="sub">Banks, insurers and NBFCs are not scored.</p><p class="small">${OUT.map(c => esc(c.name) + ' (' + esc(c.sector) + ')').join(' · ')}</p></section></div>`;
+}
+
+/* ---------- events ---------- */
+function bind(r) {
+  $$('[data-go]').forEach(el => { const go = () => { location.hash = '#/brief/' + el.getAttribute('data-go'); }; el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+  $$('[data-filter]').forEach(el => el.addEventListener('click', () => { const f = el.getAttribute('data-filter'); state.filter = state.filter === f ? 'all' : f; state.all = false; render(); }));
+  $$('[data-sort]').forEach(el => el.addEventListener('click', () => { const k = el.getAttribute('data-sort'); state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : (k === 'name' ? 1 : -1) }; render(); }));
+  const sa = $('#showall'); if (sa) sa.addEventListener('click', () => { state.all = true; render(); });
+  const st = $('#showtop'); if (st) st.addEventListener('click', () => { state.all = false; render(); });
+  $$('[data-toggle]').forEach(b => b.addEventListener('click', () => { const box = document.getElementById(b.getAttribute('data-toggle')); const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Chart view' : 'Table view'; $('[data-view="chart"]', box).classList.toggle('hidden', on); $('[data-view="table"]', box).classList.toggle('hidden', !on); }));
+  const pick = $('#pick'); if (pick) pick.addEventListener('change', () => { location.hash = '#/brief/' + pick.value; });
+  $$('[data-step]').forEach(b => b.addEventListener('click', () => { const i = SC.findIndex(c => c.ticker === state.sel) + Number(b.getAttribute('data-step')); if (SC[i]) location.hash = '#/brief/' + SC[i].ticker; }));
+  $$('[data-mf]').forEach(b => b.addEventListener('click', () => { state.mfilter = b.getAttribute('data-mf'); render(); }));
+  const sec = $('#sec'); if (sec) sec.addEventListener('change', () => { state.sector = sec.value; render(); });
+}
+render();
+</script>
+</body>
+</html>

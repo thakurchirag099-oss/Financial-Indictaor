@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+yahoo_cache.csv
+yahoo_cache.json
+.streamlit/secrets.toml

@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest
+reportlab>=4.0
+# only for convert_report.py pdf and generate_ai_notes.py (not used by the app)
+pdfplumber>=0.11
+anthropic>=0.40

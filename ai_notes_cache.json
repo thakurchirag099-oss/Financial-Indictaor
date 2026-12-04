@@ -1,0 +1,883 @@
+{
+ "INDIGO": {
+  "evidence_hash": "bc309f02c4ae",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "IndiGo is on Investigate with a score of 47.6, up from 36.6 last year.",
+   "assessment": "Leverage and cash cover drive the score (Cash & leverage 70.0, Distress 57.1, Earnings quality 12.5). Debt / equity rose from 7.13 to 11.15, interest cover is 0.667, debt is 5.275 times EBITDA and EBIT margin fell from 16.3% to 4.8% with a net loss. 3 of 7 distress models say Distress and 2 say Safe, so they disagree; reported debt includes lease liabilities, which inflates leverage-based signals for an airline.",
+   "investigate": [
+    "Split reported debt into lease liabilities and borrowings, then recompute interest cover on borrowings alone",
+    "Ask what drove EBIT margin from 16.3% to 4.8% and whether the net loss is operating or one-off"
+   ],
+   "action": "Open a credit review and rebuild leverage and cover excluding leases before any limit decision."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 16,
+   "n_ok": 16,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "GRASIM": {
+  "evidence_hash": "c0a4fd88d01d",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Grasim is on Investigate with a score of 45.6, down from 53.9 last year.",
+   "assessment": "Operating cash flow is negative: CFO / net income is -3.586 against a Nifty 50 non-financial median of 1.21, while debt is 8.889 times EBITDA and debt / equity is 2.202 (Cash & leverage pillar 70.0). 3 of 7 distress models say Distress and 4 say Safe, so the signals conflict. The score has eased from last year but is still just above the 45.0 threshold for this status.",
+   "investigate": [
+    "Check whether the consolidated cash flow includes a financing or lending arm whose loan flows sit in operating cash flow, which would distort CFO and leverage",
+    "Reconcile the negative operating cash flow to working-capital, tax and one-off items"
+   ],
+   "action": "Open a credit review and recompute leverage and cash flow on an industrial-only basis before any limit decision."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 12,
+   "n_ok": 12,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "POWERGRID": {
+  "evidence_hash": "01e048ff2b16",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Power Grid is on the Watchlist with a score of 43.4, close to the 45.0 level where the status moves up.",
+   "assessment": "The most unusual movement is receivables, which grew 47% while revenue grew 2%, alongside a Montier C-Score of 5.0 (Flag) and a current ratio of 0.621. 3 of 7 distress models say Distress (for example Altman Z' 0.614 and Springate 0.48) while 4 say Safe; for a regulated, asset-heavy utility much of that reflects structural debt (debt / equity 1.508).",
+   "investigate": [
+    "Check receivable ageing and any regulatory or disputed dues behind the 47% rise",
+    "Confirm collections support interest cover of 2.819 and debt at 3.8 times EBITDA"
+   ],
+   "action": "Add to the watchlist and re-score after the next quarterly result, requesting receivable ageing first."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 15,
+   "n_ok": 15,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "ADANIENT": {
+  "evidence_hash": "4d1eba5b36a0",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Adani Enterprises is on the Watchlist with a score of 37.5, broadly unchanged from 38.8 last year.",
+   "assessment": "Profit is not converting to cash: CFO / net income fell from 0.64 to 0.25 while receivables grew 30% against revenue growth of 3%. Beneish is -1.962, inside the watch band below the -1.78 flag level, and debt / equity is 1.318 with debt at 4.093 times EBITDA. 2 of 7 distress models say Distress and 4 say Safe, so the picture is mixed rather than clearly distressed.",
+   "investigate": [
+    "Reconcile the 0.25 cash conversion to working-capital build-up and project advances in the cash-flow statement",
+    "Request receivable ageing and related-party balances behind the 30% increase"
+   ],
+   "action": "Add to the watchlist and re-score on the next quarterly result; request the cash-flow reconciliation."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 15,
+   "n_ok": 15,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "HINDALCO": {
+  "evidence_hash": "c30537348a2a",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Hindalco is on the Watchlist with a score of 36.2, up from 6.6 last year.",
+   "assessment": "The rise comes from earnings quality (pillar 62.5): Piotroski is 3.0 (Flag), Montier is 5.0 (Flag) and CFO / net income fell from 1.53 to 0.77 as receivables grew 37% against revenue growth of 15%. Balance-sheet distress is limited, with 1 of 7 models saying Distress and 4 saying Safe. As a cyclical metals business, part of the swing may be commodity-driven.",
+   "investigate": [
+    "Check whether the receivables increase reflects higher metal prices or slower collections",
+    "Review inventory and working-capital movements behind cash conversion of 0.765"
+   ],
+   "action": "Add to the watchlist and re-score on the next quarterly result, focusing on working capital."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 13,
+   "n_ok": 13,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "BAJAJ-AUTO": {
+  "evidence_hash": "7997727e7e06",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Bajaj Auto is on the Watchlist with a score of 31.4, driven by earnings quality.",
+   "assessment": "Distress models are comfortable (0 of 7 say Distress) but the Earnings quality pillar is 75.0: accruals are 0.106 of assets (Flag), CFO / net income is 0.242 and receivables grew 63% against revenue growth of 23%. Debt / equity also rose from 0.26 to 0.58, well above the Automobiles peers at 0.04.",
+   "investigate": [
+    "Reconcile why only 0.242 of net income reached operating cash flow",
+    "Check what the 63% rise in receivables and the higher debt represent, such as financing of dealer or customer credit"
+   ],
+   "action": "Add to the watchlist and re-score on the next quarterly result."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 13,
+   "n_ok": 13,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "NTPC": {
+  "evidence_hash": "1a56d942b76a",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "NTPC is on the Watchlist with a score of 29.9, up from 23.3 last year.",
+   "assessment": "The score is largely structural leverage: debt / equity is 1.334 and debt is 4.429 times EBITDA, which puts Altman Z' (0.798), Altman Z'' (0.949) and Springate (0.46) in Distress while 4 of 7 models say Safe. Earnings quality is clean (pillar 12.5), so profit looks supported by cash.",
+   "investigate": [
+    "Check the debt maturity profile and how much project debt is backed by regulated tariffs",
+    "Confirm the 0.807 current ratio is not short-term borrowing funding long-term assets"
+   ],
+   "action": "Add to the watchlist and re-score on the next quarterly result; treat leverage as structural unless cover weakens."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 11,
+   "n_ok": 11,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "LT": {
+  "evidence_hash": "1861cd3ac65f",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Larsen & Toubro is on the Watchlist with a score of 28.7, close to last year's 27.2.",
+   "assessment": "The Montier C-Score is 5.0 (Flag) and Springate (0.659) is the only distress model in Distress, while 4 of 7 say Safe. Debt / equity is 1.148 and debt is 3.784 times EBITDA. For a contractor, receivables and leverage partly reflect project billing cycles, so these are signals to explain rather than alarms.",
+   "investigate": [
+    "Review receivable ageing and unbilled revenue against order execution",
+    "Check the Montier C-Score inputs (receivables, inventory, margin and asset turnover) for one-off project effects"
+   ],
+   "action": "Add to the watchlist and re-score on the next quarterly result."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 8,
+   "n_ok": 8,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "BHARTIARTL": {
+  "evidence_hash": "d6616bcf75e6",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Bharti Airtel is on the Watchlist with a score of 26.1, down from 33.6 last year.",
+   "assessment": "The score reflects structural leverage and liquidity rather than weak earnings: debt / equity is 1.311 and the current ratio is 0.517 (Flag), while Earnings quality is clean (pillar 0.0) and CFO of 122,230 is well above net income of 26,695. 3 of 7 distress models say Distress and 4 say Safe, a split consistent with a capital-intensive balance sheet.",
+   "investigate": [
+    "Check the maturity of spectrum and licence payables behind the 0.517 current ratio",
+    "Confirm interest cover and cash flow stay comfortable as debt is serviced"
+   ],
+   "action": "Add to the watchlist; the score is improving, so re-score on the next quarterly result."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 11,
+   "n_ok": 11,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "M&M": {
+  "evidence_hash": "316f87bd9a39",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Mahindra & Mahindra is rated Monitor with a score of 24.3, just under the 25.0 threshold for the next band.",
+   "assessment": "It sits at the edge of the next band because of leverage and cash conversion: CFO / net income is 0.682 (Flag) and debt / equity is 1.439 against 0.04 for Automobiles peers. Only 1 of 7 distress models says Distress (Springate 0.821) while 5 say Safe. The score is unchanged from 24.3 last year, which points to a stable rather than deteriorating position.",
+   "investigate": [
+    "Check whether consolidated debt includes a financing subsidiary, which would explain the gap to peers",
+    "Review why operating cash flow converts only 0.682 of net income"
+   ],
+   "action": "Continue routine monitoring but review at the next result, as the score is close to the next threshold."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 11,
+   "n_ok": 11,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "BEL": {
+  "evidence_hash": "554f4a598bb4",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Bharat Electronics is rated Monitor with a score of 23.9, but its earnings-quality signals deserve a closer look.",
+   "assessment": "Distress risk is low, yet Beneish is -1.708 (Flag), accruals are 0.102 of assets (Flag) and CFO / net income is only 0.254. Receivables grew 41% while revenue grew 16% and now equal 48.1% of revenue against a Nifty 50 non-financial median of 6.9%. For a defence supplier, milestone billing can inflate receivables, so this may be timing rather than quality.",
+   "investigate": [
+    "Split receivables into billed and milestone-linked or unbilled amounts",
+    "Compare operating cash flow with the order-execution schedule"
+   ],
+   "action": "Continue routine monitoring and check receivables and cash conversion at the next result."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 9,
+   "n_ok": 9,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "TITAN": {
+  "evidence_hash": "9a3a795f978d",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Titan is rated Monitor with a score of 23.0, down from 32.7 last year.",
+   "assessment": "Leverage is the main flag: debt / equity is 1.95 and debt is 3.477 times EBITDA, in line with an inventory-heavy jewellery business financed by borrowing. No distress model says Distress (0 of 7), but the Montier C-Score is 5.0 (Flag) and Piotroski is 6.0 (Watch).",
+   "investigate": [
+    "Check whether borrowings are gold-linked and backed by inventory",
+    "Review the Montier C-Score inputs for inventory and receivables movements"
+   ],
+   "action": "Continue routine monitoring; the score has improved, so no action beyond the scheduled review."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 8,
+   "n_ok": 8,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "ETERNAL": {
+  "evidence_hash": "57dc546b5542",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Eternal is rated Monitor with a score of 20.9, down from 30.5 last year.",
+   "assessment": "Earnings quality is the weak pillar (50.0): Beneish is -1.568 (Flag) and Piotroski is 4.0, although no distress model says Distress (0 of 7). EBIT margin is 1.8%, interest cover is 2.585 and CFO of 632 exceeds net income of 366. A high Beneish reading can reflect fast sales growth, so treat it as a screening signal only.",
+   "investigate": [
+    "Check which Beneish indices (sales growth, receivables, accruals) push the score above -1.78",
+    "Confirm interest cover of 2.585 holds as the business scales"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 13,
+   "n_ok": 13,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "TATASTEEL": {
+  "evidence_hash": "bd7904ac7852",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Tata Steel is rated Monitor with a score of 17.3, down from 29.1 last year.",
+   "assessment": "Altman Z'' (0.957) and Springate (0.567) say Distress while 4 of 7 models say Safe, but earnings quality is clean (pillar 0.0) and CFO of 35,064 is well above net income of 10,794. The current ratio is 0.748. The conflict looks like cyclical, capital-intensive leverage rather than weak cash generation.",
+   "investigate": [
+    "Check the debt maturity profile against the 0.748 current ratio",
+    "Confirm the improvement from 29.1 holds if steel prices soften"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 12,
+   "n_ok": 12,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "RELIANCE": {
+  "evidence_hash": "502a0bf5ee21",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Reliance Industries is rated Monitor with a score of 15.2, slightly lower than last year's 18.9.",
+   "assessment": "Cash and leverage signals are clean (pillar 0.0), with CFO of 192,113 against net income of 80,775. The Distress pillar (28.6) comes from Springate 0.577 and grey-zone Altman readings, with 1 of 7 models saying Distress and 4 saying Safe. The one point to explain is receivables, which grew 39% while revenue grew 10%.",
+   "investigate": [
+    "Ask what drove the 39% rise in receivables, for example retail or telecom billing versus trading balances",
+    "Check which business segments produce the grey-zone Altman readings, given the blended group structure"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 13,
+   "n_ok": 13,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "ONGC": {
+  "evidence_hash": "efdb15370cdb",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "ONGC is rated Monitor with a score of 14.4, down from 27.8 last year.",
+   "assessment": "Earnings quality is clean (pillar 0.0) and the only distress model in Distress is Springate (0.839), just under its 0.862 cut-off, while 4 of 7 say Safe. The current ratio is 0.841. The sharp improvement from 27.8 is worth understanding because the sector is commodity-driven.",
+   "investigate": [
+    "Check whether the improvement reflects oil prices, one-off items or lower borrowings",
+    "Confirm the Springate reading of 0.839 is not driven by a temporary working-capital swing"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 10,
+   "n_ok": 10,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "ULTRACEMCO": {
+  "evidence_hash": "c039bb94b9fd",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "UltraTech Cement is rated Monitor with a score of 14.4, down from 29.4 last year.",
+   "assessment": "Cash generation is strong, with CFO of 15,316 against net income of 8,166, and earnings quality is clean (pillar 0.0). The Distress pillar (28.6) rests on Springate 0.674 and grey-zone Altman readings (1.485 and 1.923), with 4 of 7 models saying Safe. The current ratio of 0.746 is the only liquidity flag.",
+   "investigate": [
+    "Check that the improvement from 29.4 holds once expansion capex is financed",
+    "Review the make-up of current liabilities behind the 0.746 current ratio"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 14,
+   "n_ok": 14,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "ADANIPORTS": {
+  "evidence_hash": "fcf8b3c0235f",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Adani Ports is rated Monitor with a score of 14.1, up slightly from 11.6 last year.",
+   "assessment": "Distress signals are benign (0 of 7 models say Distress) and cash and leverage are clean (pillar 0.0). The watch-points are in earnings quality: the Montier C-Score is 5.0 (Flag), receivables grew 44% against revenue growth of 27%, and EBIT margin fell from 51.6% to 48.0%.",
+   "investigate": [
+    "Check receivable ageing and the contribution of acquired or newly consolidated businesses",
+    "Review the Montier C-Score inputs for one-off effects"
+   ],
+   "action": "Continue routine monitoring, with receivables checked at the next result."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 10,
+   "n_ok": 10,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "DRREDDY": {
+  "evidence_hash": "354cb079efcc",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Dr. Reddy's is rated Monitor with a score of 14.1, down from 17.1 last year.",
+   "assessment": "Balance-sheet signals are strong (0 of 7 distress models say Distress), but Piotroski is 3.0 (Flag) because profitability did not improve, with EBIT margin falling from 24.5% to 17.4%. Receivables are 30.1% of revenue against a Nifty 50 non-financial median of 6.9%, possibly reflecting export credit terms.",
+   "investigate": [
+    "Identify what drove the margin fall from 24.5% to 17.4%",
+    "Check receivable ageing and the share owed by overseas customers"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 12,
+   "n_ok": 12,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "HINDUNILVR": {
+  "evidence_hash": "d5aef51bbda1",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Hindustan Unilever is rated Monitor with a score of 13.4, up from 10.4 last year.",
+   "assessment": "The notable trend is cash conversion, which fell from 1.12 to 0.73 (CFO / net income), with accruals at 0.051 of assets (Watch). Distress models are comfortable (0 of 7 say Distress).",
+   "investigate": [
+    "Check the working-capital movements behind the lower cash conversion",
+    "Confirm whether the shift is timing or a lasting change in payables and receivables"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 7,
+   "n_ok": 7,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "TATACONSUM": {
+  "evidence_hash": "f3ef90cef862",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Tata Consumer Products is rated Monitor with a score of 12.3, unchanged from last year.",
+   "assessment": "Springate (0.768) is the only distress model in Distress, while 5 of 7 say Safe and Altman Z' is grey at 1.892. Receivables grew 32% while revenue grew 15%, and Piotroski is 6.0 (Watch). Cash and leverage signals are clean (pillar 0.0).",
+   "investigate": [
+    "Check whether the receivables growth reflects acquisitions or longer credit terms",
+    "Review the Springate inputs, since a low reading can come from working-capital timing"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 9,
+   "n_ok": 9,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "CIPLA": {
+  "evidence_hash": "487b4c469f87",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Cipla is rated Monitor with a score of 11.2, close to last year's 10.5.",
+   "assessment": "All 7 distress models say Safe and cash and leverage are clean (pillar 0.0). The only flags are Piotroski at 3.0 and a Montier C-Score of 4.0, consistent with EBIT margin falling from 25.3% to 19.0%.",
+   "investigate": [
+    "Identify what drove the margin fall from 25.3% to 19.0%",
+    "Check that the Piotroski score of 3.0 reflects margin and efficiency rather than a data gap"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 11,
+   "n_ok": 11,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "ITC": {
+  "evidence_hash": "cde5002fb53c",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "ITC is rated Monitor with a score of 10.5, down from 24.8 last year.",
+   "assessment": "All 7 distress models say Safe. The remaining flags are Piotroski at 3.0 (Flag) and CFO / net income of 0.892 (Watch), so cash conversion is slightly below net income but not a concern on its own.",
+   "investigate": [
+    "Check which Piotroski tests failed and whether margins or asset turnover slipped",
+    "Confirm the working-capital movement behind cash conversion of 0.892"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 6,
+   "n_ok": 6,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "COALINDIA": {
+  "evidence_hash": "0d9762c2f82b",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Coal India is rated Monitor with a score of 10.4, up slightly from 9.6 last year.",
+   "assessment": "Distress risk is low (0 of 7 models say Distress) and cash and leverage are clean (pillar 0.0). The watch-points are Piotroski at 5.0, a Montier C-Score of 4.0 and EBIT margin falling from 28.8% to 25.7%.",
+   "investigate": [
+    "Check what drove the margin fall from 28.8% to 25.7%",
+    "Review receivables and inventory movements behind the Montier C-Score"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 11,
+   "n_ok": 11,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "WIPRO": {
+  "evidence_hash": "1cb30ece63d0",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Wipro is rated Monitor with a score of 10.4, up from 6.6 last year.",
+   "assessment": "No distress model says Distress (0 of 7), with Altman Z' grey at 2.4. Piotroski is 4.0 and the Montier C-Score is 4.0, both Watch-level readings in the earnings-quality pillar (25.0).",
+   "investigate": [
+    "Check which Piotroski tests failed",
+    "Review the Montier C-Score inputs for receivable and margin changes"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 8,
+   "n_ok": 8,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "MAXHEALTH": {
+  "evidence_hash": "1e29c387c60b",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Max Healthcare is rated Monitor with a score of 9.6, down from 17.1 last year.",
+   "assessment": "Signals are broadly healthy: 0 of 7 distress models say Distress, debt / equity is 0.324 and interest cover is 8.792. The watch-points are a current ratio of 0.889 and receivables growing 41% against revenue growth of 19%. Hospital chains expand through debt and leases, so the leverage trend deserves tracking.",
+   "investigate": [
+    "Check receivable ageing, especially insurer and government-scheme balances",
+    "Track the 0.889 current ratio as expansion is funded"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 10,
+   "n_ok": 10,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "NESTLEIND": {
+  "evidence_hash": "0e7cb3bf8cda",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Nestle India is rated Monitor with a score of 8.6, scored on FY2025 data.",
+   "assessment": "All 5 computable distress models say Safe, but data confidence is Medium (69%) because FY2026 is incomplete in the source and the prior fiscal year is missing, so year-on-year models are not available. The watch-points are CFO / net income of 0.915 and a current ratio of 0.797.",
+   "investigate": [
+    "Obtain the latest annual results to replace the incomplete FY2026 record",
+    "Re-score once two consecutive years are available"
+   ],
+   "action": "Continue routine monitoring and treat the score as indicative until fuller data is loaded."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 5,
+   "n_ok": 5,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "HEROMOTOCO": {
+  "evidence_hash": "a177809abfeb",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Hero MotoCorp is rated Monitor with a low score of 7.5, essentially unchanged from 6.8 last year.",
+   "assessment": "All 7 distress models say Safe and cash and leverage are clean (pillar 0.0). The only watch-points are Piotroski at 6.0 and a Montier C-Score of 4.0, which indicate limited improvement rather than deterioration.",
+   "investigate": [
+    "Check which Piotroski tests failed (margin, asset turnover or leverage)",
+    "Review receivables and inventory against sales for the Montier reading"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 6,
+   "n_ok": 6,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "TCS": {
+  "evidence_hash": "d2e3e1bf7528",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Tata Consultancy Services is rated Monitor with a score of 7.5, unchanged from last year.",
+   "assessment": "All 7 distress models say Safe and cash and leverage are clean (pillar 0.0), with CFO of 52,094 above net income of 49,210. The only watch-points are Piotroski at 5.0 and a Montier C-Score of 4.0.",
+   "investigate": [
+    "Check which Piotroski tests failed",
+    "Review the Montier C-Score inputs for receivable growth"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 7,
+   "n_ok": 7,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "EICHERMOT": {
+  "evidence_hash": "ca8452b144fc",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Eicher Motors is rated Monitor with a score of 6.8, down from 10.5 last year.",
+   "assessment": "All 7 distress models say Safe and cash and leverage are clean apart from CFO / net income of 0.871 (Watch), which points to some working-capital absorption. The other flag is Piotroski at 5.0.",
+   "investigate": [
+    "Check inventory and receivable movements behind cash conversion of 0.871",
+    "Confirm which Piotroski tests failed"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 6,
+   "n_ok": 6,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "TECHM": {
+  "evidence_hash": "3b129597ff80",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Tech Mahindra is rated Monitor with a score of 6.6, up from 0.0 last year.",
+   "assessment": "No distress model says Distress (0 of 7), with Altman Z' grey at 2.831. The Montier C-Score is 4.0 (Watch), which lifts the score from zero last year.",
+   "investigate": [
+    "Check receivables and inventory movements behind the Montier C-Score",
+    "Re-score on the next quarterly result to see whether the reading persists"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 6,
+   "n_ok": 6,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "JSWSTEEL": {
+  "evidence_hash": "21703de1bc57",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "JSW Steel is rated Monitor with a score of 5.9, down sharply from 27.2 last year.",
+   "assessment": "The improvement is large and no distress model says Distress (0 of 7), with Altman Z' at 1.682. Debt / equity is 1.19 and receivables grew 34% while revenue grew 9%, which are the points to explain.",
+   "investigate": [
+    "Check what drove the improvement from 27.2, such as earnings recovery or debt reduction",
+    "Review receivable ageing behind the 34% increase"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 10,
+   "n_ok": 10,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "APOLLOHOSP": {
+  "evidence_hash": "51b6bb405b99",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Apollo Hospitals is rated Monitor with a score of 5.7, close to last year's 6.6.",
+   "assessment": "No distress model says Distress (0 of 7); the only readings short of Safe are Altman Z' at 2.074 and Altman Z'' at 2.592, both in the grey zone. Earnings quality and cash conversion are clean (pillars 0.0).",
+   "investigate": [
+    "Track leverage as the hospital network expands",
+    "Confirm the grey-zone Altman readings reflect expansion rather than weaker earnings"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 7,
+   "n_ok": 7,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "INFY": {
+  "evidence_hash": "b4538c27137f",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Infosys is rated Monitor with a score of 5.0, unchanged from last year, but data confidence is Medium.",
+   "assessment": "All 5 computable distress models say Safe and cash and leverage are clean (pillar 0.0); the only watch-point is Piotroski at 6.0. Data confidence is Medium (81%) because the source reports Infosys in USD, so the size-dependent Ohlson and Fulmer signals were excluded and rupee amounts are not comparable.",
+   "investigate": [
+    "Replace the USD statements with INR figures from the filed results",
+    "Re-score with all 7 distress models once the currency is consistent"
+   ],
+   "action": "Continue routine monitoring, and fix the currency in the source data before relying on rupee amounts."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 6,
+   "n_ok": 6,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "HCLTECH": {
+  "evidence_hash": "24d03dacfe6d",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "HCL Technologies is rated Monitor with a low score of 3.8, unchanged from last year.",
+   "assessment": "All 7 distress models say Safe and cash and leverage are clean (pillar 0.0). The only flag is a Montier C-Score of 4.0 (Watch).",
+   "investigate": [
+    "Review the Montier C-Score inputs for receivable growth",
+    "Re-score at the next quarterly result"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 4,
+   "n_ok": 4,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "MARUTI": {
+  "evidence_hash": "f6666f055c45",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Maruti Suzuki is rated Monitor with a low score of 3.8, down from 10.5 last year.",
+   "assessment": "All 7 distress models say Safe, debt is negligible and cash and leverage are clean (pillar 0.0). The only flag is Piotroski at 6.0, a Watch-level reading.",
+   "investigate": [
+    "Check which Piotroski test failed",
+    "Re-score at the next quarterly result"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 5,
+   "n_ok": 5,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "SUNPHARMA": {
+  "evidence_hash": "7b83beb17d8a",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Sun Pharma is rated Monitor with a low score of 3.8, up from 0.0 last year.",
+   "assessment": "All 7 distress models say Safe and cash and leverage are clean (pillar 0.0). The points to explain are Piotroski at 5.0 and receivables at 26.6% of revenue against a Nifty 50 non-financial median of 6.9%.",
+   "investigate": [
+    "Check receivable ageing and the share owed by overseas customers",
+    "Confirm which Piotroski tests failed"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 8,
+   "n_ok": 8,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "TRENT": {
+  "evidence_hash": "ad54909b9796",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Trent is rated Monitor with a low score of 3.8, unchanged from last year.",
+   "assessment": "All 7 distress models say Safe and cash and leverage are clean (pillar 0.0). The only flag is Piotroski at 6.0 (Watch).",
+   "investigate": [
+    "Check which Piotroski test failed",
+    "Re-score at the next quarterly result"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 4,
+   "n_ok": 4,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "ASIANPAINT": {
+  "evidence_hash": "be28e30cd0d7",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "Asian Paints is rated Monitor with a score of 0.0, down from 3.8 last year.",
+   "assessment": "Every signal is clear: all 7 distress models say Safe, the earnings-quality tests are clear and cash conversion and leverage are comfortable. There is nothing to follow up beyond the routine review.",
+   "investigate": [
+    "No adverse signal to follow up",
+    "Re-score at the next quarterly result"
+   ],
+   "action": "Continue routine monitoring."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 3,
+   "n_ok": 3,
+   "unverified": [],
+   "problems": []
+  }
+ },
+ "__portfolio__": {
+  "evidence_hash": "807a737e484b",
+  "source": "claude-drafted",
+  "model": "claude-sonnet-5-5",
+  "generated_on": "2026-12-01",
+  "note": {
+   "headline": "2 of 39 scored Nifty 50 companies are on Investigate and 7 are on the Watchlist; the other 30 are on Monitor.",
+   "assessment": "The median score is 13.4, so the universe is healthy overall. InterGlobe Aviation (47.6) and Grasim (45.6) lead the ranking, and 14 companies show model conflict, most of them in capital-intensive sectors where leverage is structural. Hindalco shows the largest deterioration (29.6 points) and JSW Steel the largest improvement (21.3 points). 11 financial firms are out of scope because manufacturing-style distress models do not fit lenders.",
+   "investigate": [
+    "Start with the two Investigate names: rebuild IndiGo's leverage excluding leases, and check whether Grasim's consolidated cash flow includes a financing arm",
+    "Review Power Grid and Adani Enterprises next, where receivables are growing far faster than revenue",
+    "Treat model conflicts as a prompt to check inputs, not as distress verdicts"
+   ],
+   "action": "Work the queue from the top, re-score after each quarterly result, and use the score change column to catch movers early."
+  },
+  "verification": {
+   "ok": true,
+   "n_checked": 12,
+   "n_ok": 12,
+   "unverified": [],
+   "problems": []
+  }
+ }
+}
